@@ -23,6 +23,12 @@ terraform {
 #    o de la variable de entorno ARM_SUBSCRIPTION_ID.
 provider "azurerm" {
   features {}
+
+  # No registrar automaticamente todos los Resource Providers de Azure:
+  # en suscripciones Azure for Students ese paso se queda colgado o falla por
+  # permisos. Este script solo usa Microsoft.Compute y Microsoft.Network, que
+  # ya vienen registrados (verificar: az provider show -n Microsoft.Compute).
+  resource_provider_registrations = "none"
 }
 
 # 3. Grupo de recursos: contenedor logico de todo lo demas
