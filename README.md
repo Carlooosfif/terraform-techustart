@@ -25,8 +25,22 @@ export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 terraform init       # descarga azurerm ~> 4.0 y crea .terraform.lock.hcl
 terraform fmt -check
 terraform validate
-terraform plan
-terraform apply      # escribir "yes"; al final imprime ip_publica_vm
+terraform plan  -var="azure_region=centralus"
+terraform apply -var="azure_region=centralus"   # escribir "yes"; al final imprime ip_publica_vm
+```
+
+### Region en Azure for Students
+
+La variable `azure_region` mantiene `eastus` como valor por defecto, como pide el
+enunciado. Pero la suscripcion **Azure for Students** de la UDLA tiene una politica
+que solo permite crear recursos en `canadacentral`, `mexicocentral`,
+`northcentralus`, `centralus` y `brazilsouth`. En `eastus` el apply falla con
+`RequestDisallowedByAzure`. Por eso la region se sobrescribe al ejecutar
+(`-var="azure_region=centralus"`), sin tocar el codigo: es justamente para lo que
+sirve la variable. Para ver las regiones permitidas de una suscripcion:
+
+```bash
+az policy assignment list --query "[].parameters.listOfAllowedLocations.value" -o json
 ```
 
 Espera 1 o 2 minutos a que cloud-init instale Apache y abre `http://<ip_publica_vm>`.
@@ -38,7 +52,7 @@ curl http://$(terraform output -raw ip_publica_vm)
 Para no consumir crédito, destruye todo al terminar:
 
 ```bash
-terraform destroy
+terraform destroy -var="azure_region=centralus"
 ```
 
 ## Por qué el script no se rompe con actualizaciones
@@ -50,4 +64,5 @@ terraform destroy
 ## Notas
 
 - Solo se abre el puerto 80, como pide el enunciado. Por eso no se puede entrar por SSH desde internet, aunque la VM tiene configurada la clave. Para entrar habría que agregar una regla para el puerto 22, idealmente restringida a tu IP.
-- Si `Standard_B1s` no tiene capacidad en `eastus`, se cambia sin tocar el código: `terraform apply -var="azure_region=eastus2"`.
+- `resource_provider_registrations = "none"` en el provider: en Azure for Students, el registro automático de todos los Resource Providers se queda colgado. Solo se usan `Microsoft.Compute` y `Microsoft.Network`, que ya están registrados.
+- Probado el 28/11/2026 en Azure Cloud Shell (Terraform 1.17, azurerm 4.x): `apply` creó los 8 recursos en `centralus` y Apache respondió en la IP pública.
