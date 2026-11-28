@@ -1,0 +1,8 @@
+# Estado y binarios locales de Terraform (el estado puede tener datos sensibles)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+*.tfvars
+# .terraform.lock.hcl SI se versiona: fija la version exacta del proveedor
